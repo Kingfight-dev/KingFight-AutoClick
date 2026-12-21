@@ -11,7 +11,7 @@ namespace KingFightAutoClick
         public static readonly string Dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KingFightAutoClick");
         private static string Fichier { get { return Path.Combine(Dossier, "reglages.txt"); } }
 
-        public static int Cible = 0;     // case 1
+        public static int Cibles = Cases.Defaut; // cases choisies, voir Cases
         public static bool Actif = true;
         public static bool Repere = true;
 
@@ -26,7 +26,7 @@ namespace KingFightAutoClick
                     if (i <= 0) continue;
                     string k = l.Substring(0, i).Trim(), v = l.Substring(i + 1).Trim();
                     int n;
-                    if (k == "case" && int.TryParse(v, out n) && n >= 1 && n <= 9) Cible = n - 1;
+                    if ((k == "cases" || k == "case") && (n = Cases.Lire(v)) != 0) Cibles = n; // « case » : avant la 1.1.0
                     else if (k == "actif") Actif = v != "0";
                     else if (k == "repere") Repere = v != "0";
                     else if (k == "bascule") Bascule.Lire(v);
@@ -42,7 +42,7 @@ namespace KingFightAutoClick
                 Directory.CreateDirectory(Dossier);
                 File.WriteAllLines(Fichier, new string[]
                 {
-                    "case=" + (Cible + 1),
+                    "cases=" + Cases.Texte(Cibles),
                     "actif=" + (Actif ? 1 : 0),
                     "repere=" + (Repere ? 1 : 0),
                     "bascule=" + Bascule.Texte()

@@ -12,7 +12,7 @@ namespace KingFightAutoClick
     ///   - la fenêtre au premier plan est celle de Lunar Client (fenêtre LWJGL d'un java lancé depuis .lunarclient) ;
     ///   - le joueur est en jeu, pas dans un menu (curseur transparent) ;
     ///   - le dernier serveur du journal de Lunar est KingFight et le jeu y est encore connecté (toutes les secondes) ;
-    ///   - la case en main est la case choisie.
+    ///   - la case en main est une des cases choisies.
     /// Les crochets et le fil des clics lisent ces valeurs sans attendre.
     /// </summary>
     internal sealed class Etat
@@ -23,7 +23,7 @@ namespace KingFightAutoClick
         private volatile bool fin;
 
         public volatile bool Actif = true;
-        public volatile int Cible;
+        public volatile int Cibles = Cases.Defaut; // cases choisies, voir Cases
 
         public volatile bool LunarDevant, CurseurInvisible, KingFight, Connecte, LunarOuvert;
         public volatile string Serveur = "";
@@ -53,7 +53,7 @@ namespace KingFightAutoClick
 
         public bool Pret
         {
-            get { return Actif && EnJeu && KingFight && barre.Case == Cible; }
+            get { return Actif && EnJeu && KingFight && Cases.Contient(Cibles, barre.Case); }
         }
 
         public void Demarrer()
