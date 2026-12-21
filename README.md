@@ -3,7 +3,7 @@
 L'autoclick **officiel** du serveur Minecraft **KingFight** (`play.kingfight.fr`), pour Windows.
 
 Tiens le clic gauche : il clique tout seul, à une vitesse fixe, **seulement** :
-- sur la case de ta barre que tu as choisie (ton épée, par exemple : pas tes soins) ;
+- sur les cases de ta barre que tu as choisies (ton épée, par exemple : pas tes soins) ;
 - quand tu es en jeu (pas dans l'inventaire, le chat ou un menu) ;
 - quand tu es connecté à KingFight avec Lunar Client. Sur un autre serveur, il ne fait rien.
 
@@ -22,15 +22,17 @@ Pour vérifier que ton fichier est bien l'officiel, compare son empreinte SHA-25
 avec celle donnée dans la version.
 
 ## Utilisation
-1. Lance `KingFightAutoClick.exe` et choisis la case de ton épée (1 à 9).
+1. Lance `KingFightAutoClick.exe` et choisis une ou plusieurs cases (1 à 9) : un clic l'allume, un autre l'éteint.
 2. Lance Lunar Client et connecte-toi à `play.kingfight.fr`.
-3. En jeu, sur cette case, tiens le clic gauche.
+3. En jeu, sur une de ces cases, tiens le clic gauche.
 
+- **Bouton « Toutes »** : les 9 cases d'un coup, comme un autoclick normal. L'autoclick ne dépend plus de la case en main :
+  pratique si tes cases sont sur les boutons de ta souris et que le logiciel se trompe de case. Un autre clic revient à ton choix.
 - **Touche marche/arrêt** : Inser par défaut, à changer dans la fenêtre (une touche du clavier, la molette ou un bouton de côté
   de la souris). Elle ne marche que quand Lunar est devant.
 - **Changer de case en tenant le clic** : les clics s'arrêtent et le jeu voit le bouton tenu, comme sans logiciel (pour casser
-  un bloc à la pioche). En revenant sur la bonne case, ça reprend.
-- **Petit repère** en bas à droite du jeu : « AutoClick ● actif » sur la bonne case, sinon la case que le logiciel croit en main.
+  un bloc à la pioche). En revenant sur une case choisie, ça reprend.
+- **Petit repère** en bas à droite du jeu : « AutoClick ● actif » sur une case choisie, sinon la case que le logiciel croit en main.
   S'il se trompe (en changeant de serveur, le jeu peut te remettre sur une autre case), appuie sur la touche de ta case.
 
 ## Ce qu'il fait, exactement
@@ -61,6 +63,7 @@ Les essais ne bougent pas la souris et ne cliquent pas pour de vrai : horloge si
 | `src/Crochets.cs` | crochets souris et clavier de Windows |
 | `src/Etat.cs` | Lunar devant ? en jeu ? connecté à KingFight ? |
 | `src/Barre.cs` | case en main, touches de la barre |
+| `src/Cases.cs` | cases choisies |
 | `src/JournalLunar.cs`, `src/Connexion.cs`, `src/Curseur.cs` | serveur, connexion, curseur |
 | `src/Bascule.cs` | touche marche/arrêt |
 | `src/Fenetres.cs` | la fenêtre et le repère |
@@ -68,6 +71,7 @@ Les essais ne bougent pas la souris et ne cliquent pas pour de vrai : horloge si
 ## Limites connues
 - Un changement de case fait par le serveur n'est vu qu'à la prochaine touche ou molette.
 - Un mod qui utilise la molette pour autre chose (zoom) décale la case suivie : appuie sur la touche de ta case.
+- Si le logiciel de ta souris transforme un bouton en touche, le changement de case peut ne pas être vu : choisis « Toutes ».
 - Boutons de la souris inversés dans Windows (gauchers) : pas géré.
 - Si le jeu est lancé en administrateur, le logiciel doit l'être aussi (sinon Windows bloque ses clics).
 

@@ -41,6 +41,8 @@ namespace KingFightAutoClick
             TempsReel(5000);
             Console.WriteLine("Case en main");
             BarreOptions(args.Length > 0 ? args[0] : null);
+            Console.WriteLine("Cases choisies");
+            CasesChoisies();
             Console.WriteLine("Touche marche/arrêt");
             Touches();
             Console.WriteLine("Journal de Lunar");
@@ -323,6 +325,36 @@ namespace KingFightAutoClick
                 a.ChargerOptions(fichierOptions);
                 Console.WriteLine("         options.txt de Lunar 1.8 donné : " + a.TexteTouches());
             }
+        }
+
+        // ---------- cases choisies ----------
+
+        private static void CasesChoisies()
+        {
+            Verifier(Cases.Lire("1") == Cases.Defaut, "ancien réglage « case=1 » : case 1");
+            int c = Cases.Lire("1, 3");
+            Verifier(Cases.Contient(c, 0) && !Cases.Contient(c, 1) && Cases.Contient(c, 2), "« 1, 3 » : cases 1 et 3, pas la 2");
+            Verifier(Cases.Texte(c) == "1, 3" && Cases.Lire(Cases.Texte(c)) == c, "réécrit et relu pareil (" + Cases.Texte(c) + ")");
+            Verifier(Cases.Lire("0, 10, x") == 0 && Cases.Lire("") == 0, "texte abîmé : aucune case");
+            Verifier(Cases.Basculer(Cases.Defaut, 2) == c && Cases.Basculer(c, 2) == Cases.Defaut, "la case 3 s'allume puis s'éteint");
+            Verifier(Cases.Basculer(Cases.Defaut, 0) == Cases.Defaut, "la dernière case ne s'éteint pas");
+            Verifier(Cases.Texte(Cases.Toutes) == "1, 2, 3, 4, 5, 6, 7, 8, 9", "toutes les cases");
+
+            Barre b = new Barre();
+            Etat e = new Etat(b); // pas démarré : rien n'est surveillé
+            e.LunarDevant = e.CurseurInvisible = e.KingFight = true;
+            e.Cibles = c;
+            Verifier(e.Pret, "cases 1 et 3, en main la 1 : prêt");
+            b.Fixer(1);
+            Verifier(!e.Pret, "en main la 2 : pas prêt");
+            b.Fixer(2);
+            Verifier(e.Pret, "en main la 3 : prêt");
+            e.Cibles = Cases.Toutes;
+            bool partout = true;
+            for (int i = 0; i < 9; i++) { b.Fixer(i); partout &= e.Pret; }
+            Verifier(partout, "toutes les cases : prêt quelle que soit la case suivie");
+            e.KingFight = false;
+            Verifier(!e.Pret, "toutes les cases, mais pas sur KingFight : pas prêt");
         }
 
         // ---------- touche marche/arrêt ----------

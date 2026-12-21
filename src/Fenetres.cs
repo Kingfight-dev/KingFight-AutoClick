@@ -19,11 +19,12 @@ namespace KingFightAutoClick
         public static readonly Color Jaune = Color.FromArgb(251, 191, 36);
     }
 
-    /// <summary>La fenêtre du logiciel : choix de la case, marche/arrêt, repère, et ce qu'il voit.</summary>
+    /// <summary>La fenêtre du logiciel : choix des cases, marche/arrêt, repère, et ce qu'il voit.</summary>
     internal sealed class FenetrePrincipale : Form
     {
         private readonly Appli app;
         private readonly Button[] cases = new Button[9];
+        private readonly Button toutes;
         private readonly CheckBox actif, repere;
         private readonly Button boutonBascule;
         private readonly Label infoBascule;
@@ -56,12 +57,22 @@ namespace KingFightAutoClick
 
             Label titre = Etiquette("KingFight AutoClick", 96, 18, 290, 28, new Font("Segoe UI Semibold", 15f), Couleurs.Texte);
             // le nombre de clics par seconde n'est écrit nulle part dans le logiciel
-            Label sousTitre = Etiquette("Clique tout seul quand tu tiens le clic gauche, sur la case choisie, seulement en jeu sur KingFight.",
+            Label sousTitre = Etiquette("Clique tout seul quand tu tiens le clic gauche, sur les cases choisies, seulement en jeu sur KingFight.",
                                         96, 46, 290, 36, new Font("Segoe UI", 8.25f), Couleurs.Gris);
             Controls.Add(titre);
             Controls.Add(sousTitre);
 
-            Controls.Add(Etiquette("Case de l'épée", 16, 92, 200, 20, new Font("Segoe UI Semibold", 9.75f), Couleurs.Texte));
+            Controls.Add(Etiquette("Cases où l'autoclick marche", 16, 92, 270, 20, new Font("Segoe UI Semibold", 9.75f), Couleurs.Texte));
+            toutes = new Button();
+            toutes.Text = "Toutes";
+            toutes.Bounds = new Rectangle(303, 86, 77, 26);
+            toutes.FlatStyle = FlatStyle.Flat;
+            toutes.FlatAppearance.BorderSize = 1;
+            toutes.Font = new Font("Segoe UI Semibold", 9f);
+            toutes.Cursor = Cursors.Hand;
+            toutes.TabStop = false;
+            toutes.Click += delegate { app.BasculerToutes(); Dessiner(); };
+            Controls.Add(toutes);
             for (int i = 0; i < 9; i++)
             {
                 Button b = new Button();
@@ -73,7 +84,7 @@ namespace KingFightAutoClick
                 b.Cursor = Cursors.Hand;
                 b.TabStop = false;
                 int n = i;
-                b.Click += delegate { app.ChoisirCase(n); Dessiner(); };
+                b.Click += delegate { app.BasculerCase(n); Dessiner(); };
                 cases[i] = b;
                 Controls.Add(b);
             }
@@ -188,15 +199,19 @@ namespace KingFightAutoClick
         private void Dessiner()
         {
             Etat e = app.Etat;
-            int cible = e.Cible, enMain = app.Barre.Case;
+            int cibles = e.Cibles, enMain = app.Barre.Case;
             for (int i = 0; i < 9; i++)
             {
-                bool choisie = i == cible;
+                bool choisie = Cases.Contient(cibles, i);
                 Button b = cases[i];
                 b.BackColor = choisie ? Couleurs.Accent : Couleurs.Carte;
                 b.ForeColor = choisie ? Color.White : Couleurs.Texte;
                 b.FlatAppearance.BorderColor = i == enMain ? Couleurs.Vert : (choisie ? Couleurs.Accent : Couleurs.Bord);
             }
+            bool tout = cibles == Cases.Toutes;
+            toutes.BackColor = tout ? Couleurs.Accent : Couleurs.Carte;
+            toutes.ForeColor = tout ? Color.White : Couleurs.Texte;
+            toutes.FlatAppearance.BorderColor = tout ? Couleurs.Accent : Couleurs.Bord;
             string t = e.Touches;
             touches.Text = t.Length == 0 ? "Touches de la barre : celles de Minecraft (1 à 9) tant que Lunar n'est pas trouvé"
                                          : "Touches de ta barre dans Minecraft : " + t;
@@ -204,15 +219,17 @@ namespace KingFightAutoClick
             Ligne(ligneLunar, e.LunarOuvert, "Lunar Client ouvert", "Lunar Client pas trouvé");
             Ligne(ligneServeur, e.KingFight, "Connecté à KingFight (" + e.Serveur + ")",
                   e.Serveur.Length == 0 ? "Pas connecté à KingFight" : "Pas sur KingFight (" + e.Serveur + ")");
-            Ligne(ligneCase, enMain == cible, "Case en main : " + (enMain + 1),
-                  "Case en main : " + (enMain + 1) + " (l'autoclick marche sur la " + (cible + 1) + ")");
+            Ligne(ligneCase, Cases.Contient(cibles, enMain), tout ? "Autoclick sur toutes les cases" : "Case en main : " + (enMain + 1),
+                  "Case en main : " + (enMain + 1) + " (autoclick : " + Cases.Texte(cibles) + ")");
 
             DessinerBascule();
             if (!e.Actif) Statut("Autoclick coupé" + (Bascule.Aucune ? "" : " (" + Bascule.Nom() + " en jeu pour le remettre)"), Couleurs.Gris);
             else if (!e.LunarOuvert) Statut("Lance Lunar Client", Couleurs.Jaune);
             else if (!e.KingFight) Statut("Connecte-toi à play.kingfight.fr", Couleurs.Jaune);
             else if (e.Pret) Statut("Clics prêts : tiens le clic gauche", Couleurs.Vert);
-            else Statut("Prêt : en jeu, case " + (cible + 1) + ", tiens le clic gauche", Couleurs.Vert);
+            else if (tout) Statut("Prêt : en jeu, tiens le clic gauche", Couleurs.Vert);
+            else if ((cibles & (cibles - 1)) != 0) Statut("Prêt : en jeu, sur une case choisie", Couleurs.Vert); // plusieurs cases
+            else Statut("Prêt : en jeu, case " + Cases.Texte(cibles) + ", tiens le clic gauche", Couleurs.Vert);
 
             DessinerRepere();
         }
@@ -309,7 +326,7 @@ namespace KingFightAutoClick
                 return;
             }
             if (message) fenetreRepere.Changer(messageRepere, e.Actif ? Couleurs.Vert : Couleurs.Gris);
-            else if (app.Barre.Case == e.Cible) fenetreRepere.Changer("AutoClick ● actif", Couleurs.Vert);
+            else if (Cases.Contient(e.Cibles, app.Barre.Case)) fenetreRepere.Changer("AutoClick ● actif", Couleurs.Vert);
             else fenetreRepere.Changer("AutoClick ○ case " + (app.Barre.Case + 1), Couleurs.Gris);
             fenetreRepere.Placer(e.FenetreJeu);
             if (!fenetreRepere.Visible) fenetreRepere.Show();

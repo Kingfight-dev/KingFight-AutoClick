@@ -7,7 +7,7 @@ namespace KingFightAutoClick
     /// <summary>Assemble les morceaux : état, case en main, moteur, fil des clics, crochets.</summary>
     internal sealed class Appli
     {
-        public const string Version = "1.0.2";
+        public const string Version = "1.1.0";
 
         public readonly Barre Barre = new Barre();
         public readonly Moteur Moteur = new Moteur();
@@ -29,8 +29,8 @@ namespace KingFightAutoClick
         {
             Reglages.Charger();
             Etat.Actif = Reglages.Actif;
-            Etat.Cible = Reglages.Cible;
-            Journal.Ecrire("KingFight AutoClick " + Version + " démarré : case " + (Reglages.Cible + 1) + ", " + (Reglages.Actif ? "activé" : "coupé")
+            Etat.Cibles = Reglages.Cibles;
+            Journal.Ecrire("KingFight AutoClick " + Version + " démarré : cases " + Cases.Texte(Reglages.Cibles) + ", " + (Reglages.Actif ? "activé" : "coupé")
                            + ", touche marche/arrêt " + Bascule.Nom() + ", Windows " + Environment.OSVersion.Version + (Environment.Is64BitProcess ? " 64 bits" : " 32 bits"));
             Etat.Demarrer();
             Executeur.Demarrer();
@@ -80,12 +80,33 @@ namespace KingFightAutoClick
             if (a != null) a();
         }
 
-        public void ChoisirCase(int c)
+        /// <summary>Allume ou éteint une case (0 à 8).</summary>
+        public void BasculerCase(int c)
         {
-            Etat.Cible = c;
-            Reglages.Cible = c;
+            ChoisirCases(Cases.Basculer(Etat.Cibles, c));
+        }
+
+        private int avantToutes = Cases.Defaut;
+
+        /// <summary>Choisit les 9 cases ; si elles le sont déjà, revient au choix d'avant.</summary>
+        public void BasculerToutes()
+        {
+            if (Etat.Cibles == Cases.Toutes)
+            {
+                ChoisirCases(avantToutes);
+                return;
+            }
+            avantToutes = Etat.Cibles;
+            ChoisirCases(Cases.Toutes);
+        }
+
+        private void ChoisirCases(int cases)
+        {
+            if (cases == Etat.Cibles) return;
+            Etat.Cibles = cases;
+            Reglages.Cibles = cases;
             Reglages.Enregistrer();
-            Journal.Ecrire("Case choisie : " + (c + 1));
+            Journal.Ecrire("Cases choisies : " + Cases.Texte(cases));
         }
     }
 
